@@ -4,13 +4,13 @@
 
 Настраиваемая панель кнопок модификаторов в Autodesk 3ds Max. Можно менять раскладку, подписи и иконки. **Отклик при нажатии такой же, как у штатных кнопок 3ds Max.**
 
-[![Скачать установщик v1.0.2](https://img.shields.io/badge/v1.0.2-Download%20installer-00578d?style=for-the-badge)](dist/Modifier_Set_Buttons_1.0.2.mzp?raw=1)
+[![Скачать установщик v1.0.2](https://img.shields.io/badge/v1.0.2-Download%20installer-00578d?style=for-the-badge)](https://github.com/artnway/modifier-set-buttons/releases/download/v1.0.2/Modifier_Set_Buttons_1.0.2.mzp)
 
 [Установка](#установка) · [Скриншоты](#скриншоты) · [Управление](#управление) · [Сборка](#сборка-из-исходников) · [Благодарности](#благодарности) · [Telegram](https://t.me/ArtnwayClub)
 
 ## Установка
 
-1. Скачайте [установщик v1.0.2](dist/Modifier_Set_Buttons_1.0.2.mzp?raw=1) или [ZIP с установщиком](dist/Modifier_Set_Buttons_1.0.2.zip?raw=1).
+1. Скачайте [установщик v1.0.2](https://github.com/artnway/modifier-set-buttons/releases/download/v1.0.2/Modifier_Set_Buttons_1.0.2.mzp) или [ZIP с установщиком](https://github.com/artnway/modifier-set-buttons/releases/download/v1.0.2/Modifier_Set_Buttons_1.0.2.zip).
 2. Если скачали ZIP, распакуйте его. Перетащите файл `.mzp` в 3ds Max и нажмите **Install** или **Update**.
 3. Нажмите **X**, найдите **Modifier Set Buttons** и запустите команду. Для назначения горячей клавиши команда находится в категории **Artnway Scripts**.
 
