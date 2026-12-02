@@ -4,7 +4,7 @@
 
 Настраиваемая панель кнопок модификаторов в Autodesk 3ds Max. Можно менять раскладку, подписи и иконки. **Отклик при нажатии такой же, как у штатных кнопок 3ds Max.**
 
-[![Скачать установщик v1.0.2](https://img.shields.io/badge/v1.0.2-Download%20installer-00578d?style=for-the-badge)](https://github.com/artnway/modifier-set-buttons/releases/download/v1.0.2/Modifier_Set_Buttons_1.0.2.mzp)
+[![Releases](https://img.shields.io/github/v/release/artnway/modifier-set-buttons?label=Releases&style=for-the-badge&color=00578d)](https://github.com/artnway/modifier-set-buttons/releases)
 
 [Установка](#установка) · [Скриншоты](#скриншоты) · [Управление](#управление) · [Сборка](#сборка-из-исходников) · [Благодарности](#благодарности) · [Telegram](https://t.me/ArtnwayClub)
 
