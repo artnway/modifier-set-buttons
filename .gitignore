@@ -1,0 +1,6 @@
+/Media/
+/Installer_Design_Preview.png
+/ModifierPreset_Test.json
+/dist/
+__pycache__/
+*.py[cod]
