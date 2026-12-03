@@ -36,7 +36,7 @@ MACRO = b'''macroScript ModifierSetButtons category:"Artnway Scripts" buttonText
     on isEnabled return doesFileExist (launcher())
     on execute do (if doesFileExist (launcher()) do fileIn (launcher()))
 )
-'''
+'''.replace(b"\n", b"\r\n")
 VERSION = (ROOT / "version.txt").read_text(encoding="utf-8").strip()
 
 
@@ -114,8 +114,18 @@ class InstallLocation:
         files.update(self.icon_files)
         hashes = state["files"] if state else {}
         for name, path in files.items():
-            if path.exists() and digest(path.read_bytes()) != hashes.get(name):
-                raise OSError("A file was changed outside the installer: " + path.name)
+            if not path.exists():
+                continue
+            data = path.read_bytes()
+            expected = hashes.get(name)
+            if digest(data) == expected:
+                continue
+            if path == self.macro:
+                # Max can rewrite registered macros with Windows line endings.
+                lf = data.replace(b"\r\n", b"\n")
+                if expected in (digest(lf), digest(lf.replace(b"\n", b"\r\n"))):
+                    continue
+            raise OSError("A file was changed outside the installer: " + path.name)
         return files
 
     def removals(self):
