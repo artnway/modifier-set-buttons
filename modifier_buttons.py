@@ -42,6 +42,19 @@ ICON_ALIASES = {"BooleanMod": "BooleanModifier"}
 _controller = None
 
 
+def startup_settings_path():
+    return str(Path(str(rt.getDir(rt.Name("plugcfg")))) / "Artnway_ModifierSetButtons.ini")
+
+
+def startup_enabled():
+    return rt.getINISetting(startup_settings_path(), "Panel", "Enabled") != "0"
+
+
+def remember_enabled(enabled):
+    if not rt.setINISetting(startup_settings_path(), "Panel", "Enabled", "1" if enabled else "0"):
+        print("Modifier Set Buttons: could not save the panel state.")
+
+
 def class_catalog():
     classes = {str(cls): cls for cls in rt.Modifier.classes}
     # Bind to Space Warp adapters need their own creation workflow.
@@ -698,7 +711,7 @@ class ButtonGrid(QtWidgets.QScrollArea):
             action.triggered.connect(lambda _checked=False, name=name: self.controller.switch_preset(name))
         menu.addSeparator()
         menu.addAction("Configure Modifier Buttons…", self.controller.edit)
-        menu.addAction("Turn Off Modifier Buttons", self.controller.stop)
+        menu.addAction("Turn Off Modifier Buttons", self.controller.disable)
         execute(menu, point)
         menu.deleteLater()
 
@@ -1571,12 +1584,12 @@ class Controller:
                 icon = QtWidgets.QStyleFactory.create("Fusion").standardIcon(fallback)
         return icon
 
-    def start(self):
-        if rt.getCommandPanelTaskMode() != rt.Name("modify"):
+    def start(self, activate_modify=True):
+        if activate_modify and rt.getCommandPanelTaskMode() != rt.Name("modify"):
             rt.setCommandPanelTaskMode(rt.Name("modify"))
         self.refresh()
         self.timer.start()
-        if self.panel is None:
+        if activate_modify and self.panel is None:
             defer(self.timer, self.report_missing_slot, 800)
 
     def report_missing_slot(self):
@@ -1589,6 +1602,8 @@ class Controller:
     def refresh(self):
         if self.panel is None or not isValid(self.panel):
             self.panel = None
+            if rt.getCommandPanelTaskMode() != rt.Name("modify"):
+                return
             slot = native_slot(self.main)
             if slot is not None:
                 parent, layout, index = slot
@@ -1711,6 +1726,10 @@ class Controller:
         if self.switch_preset(names[(index + 1) % len(names)]):
             QtWidgets.QToolTip.showText(QtGui.QCursor.pos(), self.active_preset, self.panel, QtCore.QRect(), 1100)
 
+    def disable(self):
+        remember_enabled(False)
+        self.stop()
+
     def stop(self):
         global _controller
         if _controller is self:
@@ -1733,10 +1752,12 @@ def current_controller():
     return _controller
 
 
-def toggle():
+def toggle(activate_modify=True, remember=True):
     global _controller
     if _controller is not None:
-        _controller.stop()
+        _controller.disable()
     else:
         _controller = Controller(qtmax.GetQMaxMainWindow())
-        _controller.start()
+        _controller.start(activate_modify=activate_modify)
+        if remember:
+            remember_enabled(True)

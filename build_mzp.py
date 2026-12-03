@@ -16,11 +16,15 @@ def build():
     version = (INSTALLER / "version.txt").read_text(encoding="utf-8").strip()
     output = ROOT / "dist" / ("Modifier_Set_Buttons_" + version + ".mzp")
     output.parent.mkdir(exist_ok=True)
-    entries = [INSTALLER / name for name in ("mzp.run", "install.ms", "installer.py", "version.txt", "logo.svg")]
+    entries = [INSTALLER / name for name in (
+        "mzp.run", "install.ms", "installer.py", "version.txt", "logo.svg", "Artnway_ModifierSetButtons_Startup.ms",
+    )]
     entries.extend(ROOT / name for name in PROGRAM_FILES)
     with ZipFile(output, "w") as archive:
         for path in entries:
             archive.writestr(ZipInfo(path.name), path.read_bytes(), compress_type=ZIP_DEFLATED)
+    with ZipFile(output.with_suffix(".zip"), "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr(ZipInfo(output.name), output.read_bytes(), compress_type=ZIP_DEFLATED)
     return output
 
 

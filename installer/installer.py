@@ -24,6 +24,7 @@ AUTHOR_FOLDER = "Artnway"
 MARKER = ".modifier-set-buttons.json"
 MACRO_FILE = "Artnway Scripts-ModifierSetButtons.mcr"
 LEGACY_MACRO_FILE = "RUST Script-ModifierSetButtons.mcr"
+STARTUP_FILE = "Artnway_ModifierSetButtons_Startup.ms"
 LEGACY_PROGRAM_FILES = ("Launch.ms", "Launch.py", "modifier_buttons.py", "modifier_set_icon_picker.py", "modifier_set_qt.py")
 ICON_FILE = "stretch-horizontal.svg"
 PROGRAM_FILES = (*LEGACY_PROGRAM_FILES, ICON_FILE, "LUCIDE-LICENSE.txt")
@@ -82,10 +83,11 @@ def apply_files(changes, complete=None):
 
 
 class InstallLocation:
-    def __init__(self, scripts, macros, macro_file, icons=None):
+    def __init__(self, scripts, macros, macro_file, icons=None, startup=None):
         self.target = checked_child(scripts, FOLDER)
         self.marker = checked_child(self.target, MARKER)
         self.macro = checked_child(macros, macro_file)
+        self.startup = checked_child(startup, STARTUP_FILE) if startup is not None else None
         self.program_files = PROGRAM_FILES if icons is not None else LEGACY_PROGRAM_FILES
         self.icon_files = {}
         if icons is not None:
@@ -107,6 +109,8 @@ class InstallLocation:
     def owned_files(self, state):
         files = {name: checked_child(self.target, name) for name in self.program_files}
         files[self.macro.name] = self.macro
+        if self.startup is not None:
+            files[self.startup.name] = self.startup
         files.update(self.icon_files)
         hashes = state["files"] if state else {}
         for name, path in files.items():
@@ -131,7 +135,8 @@ class Installation:
         scripts = Path(str(rt.getDir(rt.Name("userScripts")))).resolve()
         macros = Path(str(rt.getDir(rt.Name("userMacros")))).resolve()
         icons = Path(str(rt.getDir(rt.Name("userIcons")))).resolve()
-        self.current = InstallLocation(checked_child(scripts, AUTHOR_FOLDER), macros, MACRO_FILE, icons)
+        startup = Path(str(rt.getDir(rt.Name("userStartupScripts")))).resolve()
+        self.current = InstallLocation(checked_child(scripts, AUTHOR_FOLDER), macros, MACRO_FILE, icons, startup)
         self.legacy = InstallLocation(scripts, macros, LEGACY_MACRO_FILE)
 
     def state(self):
@@ -143,6 +148,7 @@ class Installation:
         changes = self.legacy.removals()
         content = {name: (ROOT / name).read_bytes() for name in PROGRAM_FILES}
         content[MACRO_FILE] = MACRO
+        content[STARTUP_FILE] = (ROOT / STARTUP_FILE).read_bytes()
         for theme, color in ICON_COLORS.items():
             for size in qt.ICON_SIZES:
                 image = qt.icon_image(content[ICON_FILE], QtGui.QColor(color), size)
@@ -155,6 +161,7 @@ class Installation:
         changes[current.marker] = json.dumps(record, indent=2).encode("utf-8")
         current.target.mkdir(parents=True, exist_ok=True)
         current.macro.parent.mkdir(parents=True, exist_ok=True)
+        current.startup.parent.mkdir(parents=True, exist_ok=True)
         for path in current.icon_files.values():
             path.parent.mkdir(parents=True, exist_ok=True)
         apply_files(changes, lambda: pymxs.runtime.fileIn(str(current.macro)))
@@ -301,7 +308,7 @@ class InstallerDialog(QtWidgets.QDialog):
     def install(self):
         try:
             self.installation.install()
-            self.refresh("Version " + VERSION + " installed. The panel is enabled.")
+            self.refresh("Version " + VERSION + " installed.")
         except Exception as error:
             QtWidgets.QMessageBox.warning(self, NAME, str(error))
             self.refresh()
