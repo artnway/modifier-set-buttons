@@ -9,7 +9,10 @@ import pymxs
 import qtmax
 
 from modifier_set_icon_picker import IconPicker, icon_name_key, load_icon, modifier_icon_index
-from modifier_set_qt import QtCore, QtGui, QtWidgets, QShortcut, defer, execute, isValid, signals_blocked, window_icon
+from modifier_set_qt import (
+    QtCore, QtGui, QtWidgets, QShortcut, defer, disable_max_accelerators_on_focus,
+    execute, isValid, max_main_window, signals_blocked, window_icon,
+)
 
 
 rt = pymxs.runtime
@@ -1379,7 +1382,7 @@ class ButtonEditor(QtWidgets.QDialog):
 
     def pick_icon(self):
         picker = IconPicker(self, self.controller.ui_directory, self.controller.theme, self.controller.user_icons)
-        qtmax.DisableMaxAcceleratorsOnFocus(picker, True)
+        disable_max_accelerators_on_focus(picker)
         if execute(picker):
             self.set_icon(picker.reference)
         picker.deleteLater()
@@ -1654,7 +1657,7 @@ class Controller:
             return
         self.classes = class_catalog()
         self.editor = ButtonEditor(self)
-        qtmax.DisableMaxAcceleratorsOnFocus(self.editor, True)
+        disable_max_accelerators_on_focus(self.editor)
         self.editor.finished.connect(self.close_editor)
         self.editor.show()
 
@@ -1757,7 +1760,7 @@ def toggle(activate_modify=True, remember=True):
     if _controller is not None:
         _controller.disable()
     else:
-        _controller = Controller(qtmax.GetQMaxMainWindow())
+        _controller = Controller(max_main_window())
         _controller.start(activate_modify=activate_modify)
         if remember:
             remember_enabled(True)

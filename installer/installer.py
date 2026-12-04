@@ -8,7 +8,6 @@ import runpy
 import sys
 
 import pymxs
-import qtmax
 
 
 ROOT = Path(__file__).resolve().parent
@@ -333,7 +332,7 @@ class InstallerDialog(QtWidgets.QDialog):
 
 
 if __name__ == "__main__":
-    dialog = InstallerDialog(qtmax.GetQMaxMainWindow())
-    qtmax.DisableMaxAcceleratorsOnFocus(dialog, True)
+    dialog = InstallerDialog(qt.max_main_window())
+    qt.disable_max_accelerators_on_focus(dialog)
     qt.execute(dialog)
     dialog.deleteLater()

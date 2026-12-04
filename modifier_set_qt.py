@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 
 import pymxs
+import qtmax
 
 
 if pymxs.runtime.maxVersion()[0] >= 27000:  # 3ds Max 2025
@@ -18,6 +19,19 @@ else:
 
 
 ICON_SIZES = (24, 30, 36, 48)
+
+
+def max_main_window():
+    getter = getattr(qtmax, "GetQMaxMainWindow", None)
+    if getter is None:
+        getter = qtmax.GetQMaxApplicationWindow  # 3ds Max 2021
+    return getter()
+
+
+def disable_max_accelerators_on_focus(widget):
+    disable = getattr(qtmax, "DisableMaxAcceleratorsOnFocus", None)
+    if disable is not None:
+        disable(widget, True)
 
 
 def icon_image(svg, color, size):
